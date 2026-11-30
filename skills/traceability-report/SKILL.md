@@ -9,7 +9,7 @@ Answer "is this tested, and did it pass?" for a set of issues, with the evidence
 
 ## What the tools can and cannot tell you
 
-- `get_cases_for_issue` answers the question for one issue: the test cases linked to it, whatever the kind of link.
+- `get_cases_for_issue` answers the question for one issue: the test cases linked to it, with the kind of each link.
 - `get_coverage_gaps` returns counts: per object type, how many objects in the project are not linked to any external issue. It is a number, not a list.
 - The tools do not list the issues in the team's tracker. The issue keys come from the user: a list, a release note, a pull request description. If the user gives none, ask for them.
 
@@ -22,11 +22,9 @@ Say so plainly when a question goes beyond this, rather than estimating.
 
 ## 2. For each issue, find the cases and their latest result
 
-1. Call `get_cases_for_issue` with the `sourceId` and the `issueKey`. It needs the "View external references" permission and looks only in projects where the user has it. It returns every case linked to the issue, but it does not say what kind each link is.
-2. Decide which of those cases cover the issue. A link can mean the case covers the issue (`COVERS`), that the issue is a defect the case found (`DEFECT`), or neither. `get_cases_for_issue` identifies each case by `testCaseId`, which is the case's id, not the case number people see. For each linked case:
-   - Call `get_test_case` with that id to get its `caseNumber` and title. If the answer says the record is deleted, leave the case out.
-   - Call `search_test_cases` with the case number as the query and take the result whose `id` equals the `testCaseId`. Read its `coversIssueKeys`: only a case that lists this issue key there counts as coverage. Do not use any other field to decide.
-3. To know whether the coverage passed, find the run that matters. Call `get_test_runs` and pick the run the user names, or the latest run of the release's cycle (`get_cycles` lists cycles). Then call `get_run_case_details` for each covering case in that run and read the latest result's status. A case that is still untested has no result, and for a case that is not in the run the tool answers "not found or access denied": report both as not executed, not as passed.
+1. Call `get_cases_for_issue` with the `sourceId` and the `issueKey`. It needs the "View external references" permission and looks only in projects where the user has it. It returns one entry per link: the case's `testCaseId`, `projectId`, `caseNumber` and `title`, and the kind of link in `relationKey` and `relationSemantic`. Deleted cases are not listed, so every case it returns is a live one.
+2. Decide which of those cases cover the issue. Only a link whose `relationSemantic` is `REQUIREMENT` (the `COVERS` relation) counts as coverage. `DEFECT` means the issue is a defect the case found, and `GENERAL` (for example `RELATED` or `VERIFIES`) means neither. A case linked to the issue in two ways appears once per link; count it once. Refer to cases by `C-` plus the `caseNumber`, not by `testCaseId`, which is the internal id the other tools take as `caseId`.
+3. To know whether the coverage passed, find the run that matters. Call `get_test_runs` and pick the run the user names, or the latest run of the release's cycle (`get_cycles` lists cycles). Call `get_run_results` for that run with `includeCases` set to true to see which covering cases are in it and their current status (read every page: pass `cases.nextCursor` as `casesCursor` until it is null). Then call `get_run_case_details` for each covering case in the run to read the latest result, its note and the failing step. A case with no result is untested, and a case that is not in the run has no entry in the list: report both as not executed, not as passed.
 
 ## 3. Project-wide picture
 
