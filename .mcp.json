@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "testorchestrator": {
+      "type": "http",
+      "url": "https://api.testorchestrator.com/mcp"
+    }
+  }
+}

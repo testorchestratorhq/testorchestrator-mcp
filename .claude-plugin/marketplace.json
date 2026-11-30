@@ -1,0 +1,17 @@
+{
+  "name": "testorchestrator",
+  "owner": {
+    "name": "Test Orchestrator Ltd",
+    "email": "support@testorchestrator.com"
+  },
+  "metadata": {
+    "description": "The TestOrchestrator plugin: the test management connector and five QA skills."
+  },
+  "plugins": [
+    {
+      "name": "testorchestrator",
+      "source": "./",
+      "description": "Test management from a conversation: test cases, test runs, results, traceability and automation mapping, through the TestOrchestrator connector."
+    }
+  ]
+}
