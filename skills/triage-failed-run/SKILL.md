@@ -13,8 +13,8 @@ Call `get_projects`, then `get_test_runs`. Use the run the user names, or the mo
 
 ## 2. Collect the failures
 
-1. Call `get_run_results` for the totals and the folder tree with its counts per folder. It is a summary: it does not name the failed cases and does not contain steps.
-2. Find the failed and blocked cases. For automated results, step 3 lists them directly. For results recorded by hand, go to the folders whose counts show failures, call `get_test_cases` for each, and call `get_run_case_details` for its cases. A folder's counts are passed, failed and completed, so when the run's totals include blocked results, also read the folders where completed is higher than passed plus failed. Read the latest result: its status, its comment, which step carries the failing status, the step notes and the attached files. In a large run, work folder by folder and tell the user how many cases you read.
+1. Call `get_run_results` for the totals and the folder tree with its counts per folder. It does not contain steps.
+2. Find the failed and blocked cases: call `get_run_results` again with `includeCases` set to true and `caseStatusIds` set to the ids of the failing statuses (Failed and Blocked from `get_statuses`, or every status that counts as a failure). Each entry has the case's `caseId`, `caseNumber`, `title`, `folderId` and current status; pass `cases.nextCursor` as `casesCursor` until it is null. For each case, call `get_run_case_details` and read the latest result: its status, its note (`results[].comment`), which step carries the failing status, the step notes and the attached files. In a large run, work through the list in pages and tell the user how many cases you read. For automated results, step 3 lists the failures with their fingerprints too.
 3. For automated results, call `get_automated_results` with `run` set to the run reference and `outcome` set to `failed,errored,timed_out`. Each result carries a failure fingerprint; results with the same fingerprint failed the same way. Ask for `flaky_passed` separately: those passed only on retry.
 
 ## 3. Tell new from known

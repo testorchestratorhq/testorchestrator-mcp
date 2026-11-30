@@ -20,7 +20,7 @@ Record only what was observed. A result comes from the user telling you what hap
 
 ## 2. Work through the cases
 
-Know which cases are in the run. If you started it, they are the folders or cases you scoped it to. For a run that already existed, `get_run_results` shows its folders with their counts; call `get_test_cases` for a folder to list its cases. No single tool lists a run's cases, and `get_run_case_details` answers "not found or access denied" for a case that is not in the run.
+Know which cases are in the run: call `get_run_results` with `includeCases` set to true. It lists the run's cases with their `caseId`, `caseNumber`, `title`, `folderId` and current status, one page at a time; pass `cases.nextCursor` as `casesCursor` until it is null. To list only the cases still to do, pass the Untested status id from `get_statuses` in `caseStatusIds`. `get_run_case_details` answers "not found or access denied" for a case that is not in the run.
 
 For each case, in the order the user prefers:
 
@@ -43,7 +43,7 @@ Add `stepPosition` to put an image on a specific step's note. Attach only files 
 
 ## 4. Summarise and close
 
-1. Call `get_run_results` and report the totals by status. It is a summary and does not list cases, so take the failed and blocked cases, with their failing step and note, from the results you recorded in this session, or read them back with `get_run_case_details`.
+1. Call `get_run_results` and report the totals by status. To name the failed and blocked cases, call it with `includeCases` set to true and `caseStatusIds` set to the Failed and Blocked status ids; read each one's failing step and note with `get_run_case_details`, or take them from the results you recorded in this session.
 2. Ask before closing. A closed run can no longer be edited, and closing can start follow-up automation the workspace's admin has turned on, such as the Linear integration reviewing the results. Call `close_test_run` only when the user confirms.
 
 Keep the summary short: what passed, what failed and where, what was not executed, and what the user should look at first.
