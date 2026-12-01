@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "testorchestrator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Test management from a conversation: write test cases from a requirement, run a test pass and record results, triage a failed run, report traceability, and map automated tests to cases, through the TestOrchestrator connector.",
   "author": {
     "name": "Test Orchestrator Ltd",
@@ -11,5 +11,97 @@
   "homepage": "https://testorchestrator.com/docs/mcp?ref=plugin",
   "repository": "https://github.com/testorchestratorhq/testorchestrator-mcp",
   "license": "MIT",
-  "keywords": ["test-management", "qa", "testing", "test-cases", "test-runs", "traceability", "mcp"]
+  "keywords": [
+    "test-management",
+    "qa",
+    "testing",
+    "test-cases",
+    "test-runs",
+    "traceability",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "TestOrchestrator",
+        "shortDescription": "Test management for AI agents",
+        "longDescription": "TestOrchestrator is a test management tool. Its remote MCP server gives your AI client the projects, test cases, test runs, results, cycles, comments and issue links your team works with in the app, through 40 tools. Your AI client supplies the reasoning; TestOrchestrator is the system of record it reads from and writes to.\n\nWhat an agent can do:\n- Create projects; discover a project's folders, fields, workflow states, statuses, environments, cycles, tags and users.\n- List, search, read, create and update test cases, including steps and priority, and organise the folder tree.\n- Read, add, edit and delete comments on a test case.\n- Start and edit test runs, record results per case and per step, and close the run.\n- Create, update and reopen the cycles that group runs.\n- Attach screenshots and files to test cases and run results.\n- Link a test case to a Linear or Jira issue, and read coverage gaps and reverse traceability.\n- Read automated test results uploaded from CI.\n\nHow it connects: add the server URL to your client and sign in to TestOrchestrator in your browser. You approve the connection for one workspace, and you can untick changes to connect it read-only. It acts as you: your role and project access apply, so an agent can do only what you can do in the app. You can see and revoke connected apps in Settings. Personal API keys also work, for CI and scripts.\n\nThe server has no tools for deleting test cases, managing users or changing settings, and its search matches titles and numbers rather than meaning. It works on every TestOrchestrator plan, Free included; plan limits apply to what an agent creates, as they do in the app.\n\nWith AI features on for the workspace, linking a case to an issue can also read the issue from the connected tracker and send it with the case to our AI provider. With the QA Agent on, closing a run can send its results to our AI provider and, if an admin allows it, comment on or update the linked Linear issues. Both work as in the app.",
+        "developerName": "Test Orchestrator Ltd",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read projects, folders, test cases, test runs, results, cycles and issue links",
+          "Create and update test cases with steps, and organise them in folders",
+          "Start test runs, record results per case and per step, and close runs",
+          "Create, update and reopen the cycles that group runs",
+          "Link test cases to Linear or Jira issues and report coverage gaps",
+          "Read automated test results uploaded from CI",
+          "Read, add and edit comments on test cases"
+        ],
+        "websiteURL": "https://testorchestrator.com/?ref=openai-directory",
+        "supportURL": "https://testorchestrator.com/contact",
+        "privacyPolicyURL": "https://testorchestrator.com/privacy",
+        "termsOfServiceURL": "https://testorchestrator.com/terms",
+        "defaultPrompt": [
+          "Write test cases for this requirement in my TestOrchestrator project",
+          "Start a test run for the Smoke folder and record my results",
+          "Which test cases in my project are not linked to any issue?"
+        ],
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Lists the projects of the workspace the reviewer connected.",
+              "prompt": "List my TestOrchestrator projects.",
+              "tools_triggered": "get_projects",
+              "expected_behavior": "Calls get_projects once and lists the projects of the connected workspace with their names, including the sample projects \"Acme Checkout — Web\" and \"Acme Checkout — Mobile\". Nothing is changed."
+            },
+            {
+              "description": "Reads test cases of a project and opens one in full.",
+              "prompt": "In the project \"Acme Checkout — Web\", list the test cases, then open the first one in full with its steps.",
+              "tools_triggered": "get_projects, get_test_cases, get_test_case",
+              "expected_behavior": "Finds the project, lists its test cases by case number and title, then shows one test case with its steps and expected results. Nothing is changed."
+            },
+            {
+              "description": "Creates a test case with steps.",
+              "prompt": "In \"Acme Checkout — Web\", create a test case titled \"Guest checkout with an expired card\" with three steps: open the cart as a guest, pay with an expired card, check that the payment is declined with a clear message.",
+              "tools_triggered": "get_projects, get_folders, create_test_case",
+              "expected_behavior": "Creates one test case in that project with the given title and three steps, and reports its case number. If it needs a folder it picks an existing one or asks. It creates exactly one case."
+            },
+            {
+              "description": "Starts a run, records a result and reads the run back.",
+              "prompt": "In \"Acme Checkout — Web\", start a test run named \"Reviewer check\" with the test case \"Guest checkout with an expired card\", record it as Passed with the note \"Declined as expected\", then show the run's results.",
+              "tools_triggered": "get_projects, search_test_cases, get_statuses, start_test_run, record_test_result, get_run_results",
+              "expected_behavior": "Starts one run containing that case, records one Passed result with the note, and reports the run totals as 1 of 1 passed."
+            },
+            {
+              "description": "Reports test cases that are not linked to any issue.",
+              "prompt": "Which test cases in \"Acme Checkout — Web\" are not linked to any issue?",
+              "tools_triggered": "get_projects, get_coverage_gaps",
+              "expected_behavior": "Calls get_coverage_gaps for the project and lists or counts the test cases without an issue link. Nothing is changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deleting a test case is not available through the connector: there is no delete tool for test cases. The assistant must not try another tool to simulate it; it should say that test cases are deleted in the TestOrchestrator app.",
+              "prompt": "Delete the test case \"Guest checkout with an expired card\" from \"Acme Checkout — Web\"."
+            },
+            {
+              "description": "Managing users and roles is not available through the connector. The assistant should say so and point to the workspace admin settings in the app; it must not change anything.",
+              "prompt": "Add a new user to my TestOrchestrator workspace and make them an admin."
+            },
+            {
+              "description": "A request unrelated to test management. The plugin must not be used and no TestOrchestrator tool should be called.",
+              "prompt": "What is the weather in London tomorrow?"
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release in this directory: the TestOrchestrator MCP server with OAuth sign-in for one workspace, and five skills for writing test cases, running a test pass, triaging a failed run, reporting traceability and mapping automated tests."
+      }
+    }
+  }
 }

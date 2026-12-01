@@ -1,7 +1,7 @@
 {
   "name": "testorchestrator",
   "displayName": "TestOrchestrator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Test management from a conversation: write test cases from a requirement, run a test pass and record results, triage a failed run, report traceability, and map automated tests to cases, through the TestOrchestrator connector.",
   "author": {
     "name": "Test Orchestrator Ltd",
@@ -11,7 +11,15 @@
   "homepage": "https://testorchestrator.com/docs/mcp?ref=plugin",
   "repository": "https://github.com/testorchestratorhq/testorchestrator-mcp",
   "license": "MIT",
-  "keywords": ["test-management", "qa", "testing", "test-cases", "test-runs", "traceability", "mcp"],
+  "keywords": [
+    "test-management",
+    "qa",
+    "testing",
+    "test-cases",
+    "test-runs",
+    "traceability",
+    "mcp"
+  ],
   "icon": "./assets/logo.png",
   "documentationUrl": "https://testorchestrator.com/docs/mcp",
   "supportUrl": "https://testorchestrator.com/contact",
