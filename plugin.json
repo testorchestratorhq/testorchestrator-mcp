@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "testorchestrator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Test management from a conversation: write test cases from a requirement, run a test pass and record results, triage a failed run, report traceability, and map automated tests to cases, through the TestOrchestrator connector.",
   "author": {
     "name": "Test Orchestrator Ltd",

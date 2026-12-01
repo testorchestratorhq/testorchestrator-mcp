@@ -1,7 +1,7 @@
 {
   "name": "testorchestrator",
   "displayName": "TestOrchestrator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Write test cases, run test passes, record results and trace requirements.",
   "author": {
     "name": "Test Orchestrator Ltd",
