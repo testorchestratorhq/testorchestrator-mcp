@@ -1,0 +1,33 @@
+{
+  "name": "testorchestrator",
+  "displayName": "TestOrchestrator",
+  "version": "1.0.0",
+  "description": "Write test cases, run test passes, record results and trace requirements.",
+  "author": {
+    "name": "Test Orchestrator Ltd",
+    "email": "support@testorchestrator.com"
+  },
+  "homepage": "https://testorchestrator.com/docs/mcp?ref=cursor-marketplace",
+  "repository": "https://github.com/testorchestratorhq/testorchestrator-mcp",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "testorchestrator",
+    "test-management",
+    "qa",
+    "testing",
+    "test-cases",
+    "test-runs",
+    "traceability",
+    "mcp"
+  ],
+  "category": "integrations",
+  "tags": [
+    "testing",
+    "qa",
+    "test-management",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
